@@ -2,7 +2,9 @@ import SEO from "@/components/seo";
 import { useAccount } from "@/components/ui/account-provider";
 import { useAuth } from "@/components/ui/auth-provider";
 import BackLink from "@/components/ui/back-link";
+import FormInput from "@/components/ui/form-input";
 import FormSelect from "@/components/ui/form-select";
+import PaginationControls from "@/components/ui/pagination-controls";
 import SignInRequired from "@/components/ui/sign-in-required";
 import { accountRequest } from "@/utils/api/account";
 import {
@@ -30,6 +32,7 @@ interface ListingAnalytics {
   phone_taps?: number;
 }
 
+const PAGE_SIZE = 10;
 const number = new Intl.NumberFormat("en-US");
 const actions = [
   { key: "property_website_clicks", label: "Property website clicks" },
@@ -41,6 +44,8 @@ function AnalyticsReport({ days }: { days: string }) {
   const [rows, setRows] = useState<ListingAnalytics[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +81,16 @@ function AnalyticsReport({ days }: { days: string }) {
   if (rows.length === 0)
     return <Text>There are no listings available to your account.</Text>;
 
+  const query = search.trim().toLowerCase();
+  const matchingRows = rows.filter((row) =>
+    row.name.toLowerCase().includes(query),
+  );
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(matchingRows.length / PAGE_SIZE)),
+  );
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = matchingRows.slice(start, start + PAGE_SIZE);
   const totalViews = rows.reduce((sum, row) => sum + row.views, 0);
   const maxViews = Math.max(1, rows[0].views);
   const panel = {
@@ -111,64 +126,94 @@ function AnalyticsReport({ days }: { days: string }) {
           {number.format(rows.filter((row) => row.views > 0).length)} of{" "}
           {number.format(rows.length)} listings had views in this period.
         </Text>
-        <Table.ScrollArea>
-          <Table.Root minW="760px">
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader scope="col">Listing</Table.ColumnHeader>
-                <Table.ColumnHeader scope="col">Status</Table.ColumnHeader>
-                <Table.ColumnHeader scope="col" textAlign="end">
-                  Views
-                </Table.ColumnHeader>
-                {actions.map(({ key, label }) => (
-                  <Table.ColumnHeader key={key} scope="col" textAlign="end">
-                    {label}
+        <Stack px={5} pb={4} gap={2}>
+          <FormInput
+            type="search"
+            aria-label="Search by listing name"
+            placeholder="Search by listing name"
+            maxW="sm"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+          <Text role="status" fontSize="sm" color="var(--site-muted)">
+            {pageRows.length
+              ? `Showing ${number.format(start + 1)}–${number.format(start + pageRows.length)} of ${number.format(matchingRows.length)} listings`
+              : "No listings match your search."}
+          </Text>
+        </Stack>
+        {pageRows.length > 0 && (
+          <Table.ScrollArea>
+            <Table.Root minW="760px">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader scope="col">Listing</Table.ColumnHeader>
+                  <Table.ColumnHeader scope="col">Status</Table.ColumnHeader>
+                  <Table.ColumnHeader scope="col" textAlign="end">
+                    Views
                   </Table.ColumnHeader>
-                ))}
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {rows.map((row) => (
-                <Table.Row key={row.id}>
-                  <Table.Cell>
-                    {row.status === "published" ? (
-                      <NextLink
-                        href={`/properties/${encodeURIComponent(row.slug)}`}
-                      >
-                        {row.name}
-                      </NextLink>
-                    ) : (
-                      row.name
-                    )}
-                  </Table.Cell>
-                  <Table.Cell textTransform="capitalize">
-                    {row.status}
-                  </Table.Cell>
-                  <Table.Cell textAlign="end" fontVariantNumeric="tabular-nums">
-                    {number.format(row.views)}
-                    <Box aria-hidden="true" mt={1} ml="auto" maxW="120px">
-                      <Box
-                        h="3px"
-                        borderRadius="full"
-                        bg="#ffc72c"
-                        w={`${(row.views / maxViews) * 100}%`}
-                      />
-                    </Box>
-                  </Table.Cell>
-                  {actions.map(({ key }) => (
+                  {actions.map(({ key, label }) => (
+                    <Table.ColumnHeader key={key} scope="col" textAlign="end">
+                      {label}
+                    </Table.ColumnHeader>
+                  ))}
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {pageRows.map((row) => (
+                  <Table.Row key={row.id}>
+                    <Table.Cell>
+                      {row.status === "published" ? (
+                        <NextLink
+                          href={`/properties/${encodeURIComponent(row.slug)}`}
+                        >
+                          {row.name}
+                        </NextLink>
+                      ) : (
+                        row.name
+                      )}
+                    </Table.Cell>
+                    <Table.Cell textTransform="capitalize">
+                      {row.status}
+                    </Table.Cell>
                     <Table.Cell
-                      key={key}
                       textAlign="end"
                       fontVariantNumeric="tabular-nums"
                     >
-                      {number.format(row[key] ?? 0)}
+                      {number.format(row.views)}
+                      <Box aria-hidden="true" mt={1} ml="auto" maxW="120px">
+                        <Box
+                          h="3px"
+                          borderRadius="full"
+                          bg="#ffc72c"
+                          w={`${(row.views / maxViews) * 100}%`}
+                        />
+                      </Box>
                     </Table.Cell>
-                  ))}
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Root>
-        </Table.ScrollArea>
+                    {actions.map(({ key }) => (
+                      <Table.Cell
+                        key={key}
+                        textAlign="end"
+                        fontVariantNumeric="tabular-nums"
+                      >
+                        {number.format(row[key] ?? 0)}
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </Table.ScrollArea>
+        )}
+        <PaginationControls
+          page={currentPage}
+          total={matchingRows.length}
+          pageSize={PAGE_SIZE}
+          label="Listing analytics"
+          onPageChange={setPage}
+        />
       </Box>
     </Stack>
   );

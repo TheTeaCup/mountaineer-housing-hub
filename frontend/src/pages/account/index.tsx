@@ -4,7 +4,7 @@ import SEO from "@/components/seo";
 import SubmissionHistory from "@/components/submissions/submission-history";
 import { useAccount } from "@/components/ui/account-provider";
 import { useAuth } from "@/components/ui/auth-provider";
-import { ColorModeButton } from "@/components/ui/color-mode";
+import FormSelect from "@/components/ui/form-select";
 import PaginationControls from "@/components/ui/pagination-controls";
 import ProfileCustomization from "@/components/ui/profile-customization";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
@@ -13,20 +13,44 @@ import { accountRequest, type MyReview } from "@/utils/api/account";
 import {
   Box,
   Button,
+  ClientOnly,
   Container,
   Flex,
   Heading,
   Input,
   NativeSelect,
+  Skeleton,
   Stack,
   Text,
   Textarea,
 } from "@chakra-ui/react";
+import { useTheme } from "next-themes";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
 const ACCOUNT_PAGE_SIZE = 5;
+
+function AppearanceSetting() {
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <Box mt={5} maxW="14rem">
+      <ClientOnly fallback={<Skeleton h="72px" />}>
+        <FormSelect
+          label="Appearance"
+          value={theme ?? "system"}
+          onValueChange={setTheme}
+          options={[
+            { value: "system", label: "System default" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+        />
+      </ClientOnly>
+    </Box>
+  );
+}
 
 function ReviewEditor({
   review,
@@ -365,10 +389,7 @@ export default function AccountPage() {
                 <Box mt={5}>
                   <WelcomeGuide replay />
                 </Box>
-                <Flex align="center" gap={3} mt={5}>
-                  <Text>Appearance</Text>
-                  <ColorModeButton />
-                </Flex>
+                <AppearanceSetting />
                 <Box mt={7}>
                   <Heading as="h3" size="md">
                     Delete account
