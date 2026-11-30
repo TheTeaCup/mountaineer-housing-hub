@@ -7,6 +7,7 @@ export function useSubmissionTerms(signedIn: boolean) {
   const [versions, setVersions] = useState<{
     terms_version: string;
     privacy_version: string;
+    accepted: boolean;
   } | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
@@ -17,11 +18,16 @@ export function useSubmissionTerms(signedIn: boolean) {
     setVersions(null);
     setAgreed(false);
     setError("");
-    accountRequest<{ terms_version: string; privacy_version: string }>(
-      "/account/submission-terms",
-    )
+    accountRequest<{
+      terms_version: string;
+      privacy_version: string;
+      accepted: boolean;
+    }>("/account/submission-terms")
       .then((data) => {
-        if (active) setVersions(data);
+        if (active) {
+          setVersions(data);
+          setAgreed(data.accepted);
+        }
       })
       .catch(() => {
         if (active)
@@ -35,6 +41,7 @@ export function useSubmissionTerms(signedIn: boolean) {
   }, [signedIn, revision]);
   return {
     versions,
+    previouslyAccepted: versions?.accepted === true,
     agreed,
     setAgreed,
     error,
@@ -72,53 +79,82 @@ export default function SubmissionTerms({
           />
         </>
       )}
-      <Box display="flex" gap={3} alignItems="flex-start">
-        <input
-          id="submission-terms-agreement"
-          type="checkbox"
-          name="terms_accepted"
-          value="true"
-          required
-          checked={terms.agreed}
-          disabled={disabled || !terms.versions}
-          onChange={(event) => terms.setAgreed(event.target.checked)}
-          style={{
-            marginTop: "5px",
-            width: "18px",
-            height: "18px",
-            flexShrink: 0,
-            accentColor: "#ffc72c",
-          }}
-        />
-        <label
-          htmlFor="submission-terms-agreement"
-          style={{ fontSize: "0.875rem" }}
-        >
-          I agree to the{" "}
-          <NextLink
-            href="/legal/terms"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ textDecoration: "underline" }}
-          >
-            Terms of Use
-          </NextLink>{" "}
-          and acknowledge the{" "}
-          <NextLink
-            href="/legal/privacy"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ textDecoration: "underline" }}
-          >
-            Privacy Policy
-          </NextLink>
-          . These links open in a new tab.
-        </label>
-      </Box>
-      <Text fontSize="xs" color="var(--site-muted)">
-        Your agreement, the policy versions, and the date and time are saved
-        with your account when you submit.
-      </Text>
+      {terms.previouslyAccepted ? (
+        <>
+          <input type="hidden" name="terms_accepted" value="true" />
+          <Text fontSize="sm">
+            You have already agreed to the current{" "}
+            <NextLink
+              href="/legal/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "underline" }}
+            >
+              Terms of Use
+            </NextLink>{" "}
+            and acknowledged the{" "}
+            <NextLink
+              href="/legal/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "underline" }}
+            >
+              Privacy Policy
+            </NextLink>
+            .
+          </Text>
+        </>
+      ) : (
+        <>
+          <Box display="flex" gap={3} alignItems="flex-start">
+            <input
+              id="submission-terms-agreement"
+              type="checkbox"
+              name="terms_accepted"
+              value="true"
+              required
+              checked={terms.agreed}
+              disabled={disabled || !terms.versions}
+              onChange={(event) => terms.setAgreed(event.target.checked)}
+              style={{
+                marginTop: "5px",
+                width: "18px",
+                height: "18px",
+                flexShrink: 0,
+                accentColor: "#ffc72c",
+              }}
+            />
+            <label
+              htmlFor="submission-terms-agreement"
+              style={{ fontSize: "0.875rem" }}
+            >
+              I agree to the{" "}
+              <NextLink
+                href="/legal/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: "underline" }}
+              >
+                Terms of Use
+              </NextLink>{" "}
+              and acknowledge the{" "}
+              <NextLink
+                href="/legal/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: "underline" }}
+              >
+                Privacy Policy
+              </NextLink>
+              . These links open in a new tab.
+            </label>
+          </Box>
+          <Text fontSize="xs" color="var(--site-muted)">
+            Your agreement, the policy versions, and the date and time are saved
+            with your account when you submit.
+          </Text>
+        </>
+      )}
       {terms.error ? (
         <>
           <Text role="alert" fontSize="sm" color="fg.error">

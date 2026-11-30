@@ -1,6 +1,7 @@
 import SEO from "@/components/seo";
 import AgencyActions from "@/components/staff/agency-actions";
 import { useAccount } from "@/components/ui/account-provider";
+import BackLink from "@/components/ui/back-link";
 import Input from "@/components/ui/form-input";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
 import { accountRequest } from "@/utils/api/account";
@@ -67,9 +68,9 @@ export default function EditAgency({
     <>
       <SEO title="Edit rental agency" noIndex />
       <Container maxW="800px" py={10}>
-        <NextLink href={assigned ? "/account" : "/staff/agencies"}>
-          ← {assigned ? "My Account" : "Rental Agencies"}
-        </NextLink>
+        <BackLink href={assigned ? "/account" : "/staff/agencies"}>
+          {assigned ? "My Account" : "Rental Agencies"}
+        </BackLink>
         <Heading as="h1" size="2xl" color="var(--site-heading)" my={5}>
           Edit rental agency
         </Heading>

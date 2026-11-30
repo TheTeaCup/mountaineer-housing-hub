@@ -2,6 +2,7 @@ import SEO from "@/components/seo";
 import PropertyEditorNav from "@/components/staff/property-editor-nav";
 import type { StaffPropertyPhoto } from "@/components/staff/property-photo-manager";
 import { useAccount } from "@/components/ui/account-provider";
+import BackLink from "@/components/ui/back-link";
 import Input from "@/components/ui/form-input";
 import FormSelect from "@/components/ui/form-select";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
@@ -207,9 +208,9 @@ export default function EditProperty({
     <>
       <SEO title={suggestion ? "Review suggestion" : "Edit property"} noIndex />
       <Container maxW="800px" py={10}>
-        <NextLink href={assigned ? "/account" : "/staff/apartments"}>
-          ← {assigned ? "My Account" : "Apartment Submissions"}
-        </NextLink>
+        <BackLink href={assigned ? "/account" : "/staff/apartments"}>
+          {assigned ? "My Account" : "Apartment Submissions"}
+        </BackLink>
         <Heading as="h1" size="2xl" color="var(--site-heading)" my={5}>
           {suggestion ? "Review and edit suggestion" : "Edit property"}
         </Heading>

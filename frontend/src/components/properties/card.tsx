@@ -1,11 +1,13 @@
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Property } from "@/types/properties";
 import {
   perBedroomRentNote,
   propertyTypeLabel,
   rentSummary,
 } from "@/utils/api/properties";
-import { Box, Button, Heading, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { LuInfo } from "react-icons/lu";
 import FavoriteButton from "./favorite-button";
 import PropertyPhoto from "./photo";
 
@@ -94,20 +96,51 @@ export default function PropertiesCard({
       </Box>
       <Stack px={6} pt={5} pb={6} gap={3} flex="1">
         {prices.length ? (
-          prices.map((price) => (
-            <Text key={price} color="var(--site-success)" fontWeight="bold">
-              {price}
-            </Text>
-          ))
+          <Flex align="center" gap={1}>
+            <Stack gap={1} flex="1">
+              {prices.map((price) => (
+                <Text key={price} color="var(--site-success)" fontWeight="bold">
+                  {price}
+                </Text>
+              ))}
+            </Stack>
+            {perBedroomNote && (
+              <Tooltip
+                content={`Per unit means the full apartment price. ${perBedroomNote}`}
+                showArrow
+                openDelay={150}
+                closeDelay={100}
+                contentProps={{
+                  maxW: "280px",
+                  bg: "var(--site-heading)",
+                  color: "var(--site-bg)",
+                  px: 3,
+                  py: 2,
+                  fontSize: "sm",
+                  lineHeight: "tall",
+                }}
+              >
+                <Button
+                  type="button"
+                  aria-label="Explain per-unit pricing"
+                  variant="ghost"
+                  size="sm"
+                  minW="36px"
+                  h="36px"
+                  p={0}
+                  borderRadius="full"
+                  color="var(--site-muted)"
+                  position="relative"
+                  zIndex={2}
+                  _hover={{ bg: "var(--site-control-hover)" }}
+                >
+                  <LuInfo aria-hidden="true" />
+                </Button>
+              </Tooltip>
+            )}
+          </Flex>
         ) : (
           <Text color="var(--site-muted)">Contact property for pricing</Text>
-        )}
-        {perBedroomNote && (
-          <Box p={3} bg="var(--site-muted-surface)" borderRadius="md">
-            <Text fontSize="xs" color="var(--site-muted)">
-              Per unit means the full apartment price. {perBedroomNote}
-            </Text>
-          </Box>
         )}
         <Text fontSize="sm" color="var(--site-muted)">
           {property.address}

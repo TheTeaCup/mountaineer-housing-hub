@@ -1,5 +1,7 @@
 import SEO from "@/components/seo";
+import { useAccount } from "@/components/ui/account-provider";
 import { useAuth } from "@/components/ui/auth-provider";
+import BackLink from "@/components/ui/back-link";
 import FormSelect from "@/components/ui/form-select";
 import SignInRequired from "@/components/ui/sign-in-required";
 import { accountRequest } from "@/utils/api/account";
@@ -174,7 +176,9 @@ function AnalyticsReport({ days }: { days: string }) {
 
 export default function AnalyticsPage() {
   const { session, loading } = useAuth();
+  const { profile } = useAccount();
   const [days, setDays] = useState("30");
+  const isStaff = profile?.role === "staff";
 
   return (
     <Box flex="1" bg="var(--site-bg)" color="var(--site-fg)">
@@ -189,7 +193,9 @@ export default function AnalyticsPage() {
           />
         ) : (
           <Stack gap={6}>
-            <NextLink href="/account">← My account</NextLink>
+            <BackLink href={isStaff ? "/staff" : "/account"}>
+              {isStaff ? "Staff Dashboard" : "My Account"}
+            </BackLink>
             <Flex
               justify="space-between"
               align={{ base: "start", md: "end" }}

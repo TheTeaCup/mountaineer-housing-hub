@@ -4,6 +4,7 @@ import UserEditor, {
   type ManagedUser,
 } from "@/components/staff/user-editor";
 import { useAccount } from "@/components/ui/account-provider";
+import BackLink from "@/components/ui/back-link";
 import FormSelect from "@/components/ui/form-select";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
 import { accountRequest, accountRoleLabel } from "@/utils/api/account";
@@ -16,7 +17,6 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
-import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -125,7 +125,7 @@ export default function StaffUserDetailPage() {
       <SEO title="Staff · User access" noIndex />
       <Box flex="1" bg="var(--site-bg)" color="var(--site-fg)">
         <Container maxW="850px" py={10}>
-          <NextLink href="/staff/users">← Registered Users</NextLink>
+          <BackLink href="/staff/users">Registered Users</BackLink>
           <Heading as="h1" size="2xl" color="var(--site-heading)" mt={4} mb={5}>
             Edit user and access
           </Heading>

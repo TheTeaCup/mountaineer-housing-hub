@@ -1,11 +1,11 @@
 import type { FloorPlan } from "@/types/properties";
 import { accountRequest } from "@/utils/api/account";
 import { Box, Container, Heading, Text } from "@chakra-ui/react";
-import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import SEO from "../seo";
 import { useAccount } from "../ui/account-provider";
+import BackLink from "../ui/back-link";
 import FloorPlanManager from "./floor-plan-manager";
 import PropertyEditorNav, {
   type PropertyEditorSection,
@@ -62,9 +62,9 @@ export default function PropertyAssetsPage({
       <SEO title={`${title} · Edit property`} noIndex />
       <Box flex="1" bg="var(--site-bg)" color="var(--site-fg)">
         <Container maxW="850px" py={10}>
-          <NextLink href={assigned ? "/account" : "/staff/apartments"}>
-            ← {assigned ? "My Account" : "Apartment Submissions"}
-          </NextLink>
+          <BackLink href={assigned ? "/account" : "/staff/apartments"}>
+            {assigned ? "My Account" : "Apartment Submissions"}
+          </BackLink>
           <Heading as="h1" mt={5} mb={2}>
             {title}
           </Heading>

@@ -302,8 +302,8 @@ export default function MapComponent({
         position="absolute"
         top={{ base: 3, md: 4 }}
         left={{ base: 3, md: 4 }}
-        w={keyOpen ? { base: "calc(100% - 76px)", md: "320px" } : "auto"}
-        maxW="340px"
+        w={keyOpen ? { base: "280px", md: "300px" } : "auto"}
+        maxW="calc(100% - 24px)"
         maxH="calc(100% - 24px)"
         overflowY="auto"
         borderWidth="1px"
@@ -311,7 +311,7 @@ export default function MapComponent({
         bg="var(--site-surface)"
         color="var(--site-fg)"
         borderRadius="lg"
-        p={3}
+        p={keyOpen ? 2.5 : 2}
         boxShadow="md"
       >
         <Button
@@ -332,7 +332,7 @@ export default function MapComponent({
           {keyOpen ? <LuChevronUp /> : <LuChevronDown />}
         </Button>
         {keyOpen && (
-          <Box id="map-key-content" mt={2}>
+          <Box id="map-key-content" mt={1}>
             {loading ? (
               <Text role="status">Loading property locations…</Text>
             ) : error ? (
@@ -355,7 +355,7 @@ export default function MapComponent({
               <Flex
                 as="ul"
                 mt={2}
-                gap={3}
+                gap={2}
                 direction="column"
                 fontSize="sm"
                 listStyleType="none"
@@ -413,7 +413,7 @@ export default function MapComponent({
             )}
             {!loading && !error && mapped.length > 0 && (
               <Text
-                mt={3}
+                mt={2}
                 fontSize="xs"
                 color="var(--site-muted)"
                 role="status"
@@ -423,8 +423,8 @@ export default function MapComponent({
               </Text>
             )}
             <Flex
-              mt={3}
-              pt={3}
+              mt={2}
+              pt={2}
               borderTopWidth="1px"
               borderColor="var(--site-border)"
               align="center"
@@ -453,7 +453,7 @@ export default function MapComponent({
                       justify="space-between"
                       gap={2}
                       wrap="wrap"
-                      mb={2}
+                      mb={1}
                     >
                       <Text fontSize="sm" role="status">
                         {selectedRoutes.length} routes selected
@@ -485,12 +485,12 @@ export default function MapComponent({
                     </Flex>
                     <Box
                       as="fieldset"
-                      maxH="220px"
+                      maxH="190px"
                       overflowY="auto"
                       borderWidth="1px"
                       borderColor="var(--site-border)"
                       borderRadius="lg"
-                      p={2}
+                      p={1}
                     >
                       <Box as="legend" px={1} fontSize="sm">
                         Choose bus routes
@@ -501,7 +501,7 @@ export default function MapComponent({
                           key={route.id}
                           display="flex"
                           alignItems="center"
-                          gap={3}
+                          gap={2}
                           minH="44px"
                           px={2}
                           cursor="pointer"

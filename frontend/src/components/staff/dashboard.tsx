@@ -4,6 +4,7 @@ import ReviewPhotoGrid, {
 import SEO from "@/components/seo";
 import { useAccount } from "@/components/ui/account-provider";
 import { useAuth } from "@/components/ui/auth-provider";
+import BackLink from "@/components/ui/back-link";
 import FormSelect from "@/components/ui/form-select";
 import PaginationControls from "@/components/ui/pagination-controls";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
@@ -21,7 +22,7 @@ import {
 } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FiArrowLeft, FiRefreshCw, FiUserPlus } from "react-icons/fi";
+import { FiRefreshCw, FiUserPlus } from "react-icons/fi";
 
 interface StaffReview {
   id: number;
@@ -335,25 +336,7 @@ export default function StaffDashboard({
       <SEO title={`Staff · ${title}`} noIndex />
       <Box flex="1" bg="var(--site-bg)" color="var(--site-fg)">
         <Container maxW="1100px" py={10}>
-          <Button
-            asChild
-            size="sm"
-            variant="outline"
-            borderRadius="full"
-            px={4}
-            minH="36px"
-            borderColor="var(--site-border)"
-            bg="var(--site-surface)"
-            _hover={{
-              borderColor: "var(--site-accent-fg)",
-              bg: "var(--site-control-hover)",
-            }}
-          >
-            <NextLink href="/staff">
-              <FiArrowLeft aria-hidden="true" />
-              Staff Dashboard
-            </NextLink>
-          </Button>
+          <BackLink href="/staff">Staff Dashboard</BackLink>
           <Heading as="h1" mt={4} mb={3}>
             {title}
           </Heading>

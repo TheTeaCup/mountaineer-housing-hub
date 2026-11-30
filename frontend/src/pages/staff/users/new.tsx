@@ -1,6 +1,7 @@
 import SEO from "@/components/seo";
 import { SetupLink } from "@/components/staff/user-editor";
 import { useAccount } from "@/components/ui/account-provider";
+import BackLink from "@/components/ui/back-link";
 import FormInput from "@/components/ui/form-input";
 import { accountRequest } from "@/utils/api/account";
 import {
@@ -28,7 +29,7 @@ export default function NewExternalUser() {
       <SEO title="Create external account · Staff" noIndex />
       <Box flex="1" bg="var(--site-bg)" color="var(--site-fg)">
         <Container maxW="700px" py={10}>
-          <NextLink href="/staff/users">← Registered Users</NextLink>
+          <BackLink href="/staff/users">Registered Users</BackLink>
           <Heading as="h1" mt={4} mb={4}>
             Create agency or external account
           </Heading>
