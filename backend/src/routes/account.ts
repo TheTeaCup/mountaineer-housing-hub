@@ -115,10 +115,15 @@ export function createAccountRouter(deps: AccountDependencies) {
     res.json({ updated: true });
   });
   router.get("/submission-terms", async (_req, res) => {
+    const acceptances = await deps.query<{ accepted: number | string }>(
+      "SELECT EXISTS(SELECT 1 FROM user_legal_acceptances WHERE user_id = ? AND terms_version = ? AND privacy_version = ?) AS accepted",
+      [res.locals.userId, TERMS_VERSION, PRIVACY_VERSION],
+    );
     res.setHeader("Cache-Control", "no-store");
     res.json({
       terms_version: TERMS_VERSION,
       privacy_version: PRIVACY_VERSION,
+      accepted: Number(acceptances[0]?.accepted ?? 0) === 1,
     });
   });
   router.post("/username/regenerate", async (_req, res) => {
