@@ -26,8 +26,7 @@ fixes, and total agencies/users. All dashboard cards share one layout.
 `/account` previews the latest five listing suggestions, with full paginated
 history at `/account/submissions`. History includes pending, approved, and
 rejected property and agency suggestions and is private to the submitting user.
-Reviews remain separate. Run `npm test` in `backend` for authentication,
-permissions, dashboard counts, and submission-history checks.
+Reviews remain separate.
 
 Staff can edit existing layouts from each property's Floor plans tab. The staff
 dashboard's Setup audit card counts individual missing setup details across draft
@@ -89,16 +88,15 @@ interactive in the browser.
 
 The default search description describes housing in Boone, and social previews
 fall back to the existing home page background photo when no property photo is
-available. Run `npm run test:seo` in `frontend` for the metadata and server-loader
-checks.
+available.
 
 ### Refresh AppalCART map data
 
 From `frontend`, run `npm run data:appalcart` to download the current GTFS feed,
 or `npm run data:appalcart -- /path/to/gtfs.zip` to use a local feed. The Node.js
 updater writes `frontend/src/data/appalcart.json`, preserving route shapes and
-stop associations while excluding Game Day and Night Owl services. Validate it
-with `npm run test:appalcart`. Requires Node.js 20 or newer.
+stop associations while excluding Game Day and Night Owl services. Requires
+Node.js 20 or newer.
 
 Map layer visibility and bus route selections are remembered in this browser.
 Enable bus routes and select multiple routes in the Map layers panel.
