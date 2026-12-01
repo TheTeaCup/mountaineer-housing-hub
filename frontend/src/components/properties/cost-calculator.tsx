@@ -82,29 +82,30 @@ export default function CostCalculator({
           top="12px"
           zIndex={1}
           color="var(--site-muted)"
+          pointerEvents="none"
           aria-hidden="true"
         >
           $
         </Text>
         <FormInput
           aria-label={label}
-          type="number"
+          type="text"
           fontSize="16px"
           inputMode="decimal"
-          min={0}
-          step="0.01"
           ps={8}
           pe={16}
           placeholder="0.00"
           defaultValue={
             id === "rent" && initialRent !== null ? initialRent : undefined
           }
-          onChange={(event) =>
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => {
+            const amount = cents(event.currentTarget.value);
             setAmounts((current) => ({
               ...current,
-              [id]: cents(event.currentTarget.value),
-            }))
-          }
+              [id]: amount,
+            }));
+          }}
         />
         <Text
           position="absolute"
@@ -222,13 +223,12 @@ export default function CostCalculator({
                 <Field.Root>
                   <Field.Label>Parking fee (USD)</Field.Label>
                   <FormInput
-                    type="number"
+                    type="text"
                     fontSize="16px"
                     inputMode="decimal"
-                    min={0}
-                    step="0.01"
                     placeholder="0.00"
                     value={parking}
+                    onFocus={(event) => event.currentTarget.select()}
                     onChange={(event) => setParking(event.target.value)}
                   />
                   <Field.HelperText>

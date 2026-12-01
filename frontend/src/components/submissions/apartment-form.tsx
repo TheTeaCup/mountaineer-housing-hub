@@ -1,6 +1,7 @@
 import { useAccount } from "@/components/ui/account-provider";
 import { useAuth } from "@/components/ui/auth-provider";
 import Input from "@/components/ui/form-input";
+import FormSelect from "@/components/ui/form-select";
 import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import SignInRequired from "@/components/ui/sign-in-required";
 import { notifyError, notifySuccess } from "@/components/ui/toaster";
@@ -10,7 +11,6 @@ import {
   Button,
   Field,
   Heading,
-  NativeSelect,
   Stack,
   Text,
   Textarea,
@@ -36,6 +36,7 @@ export default function ApartmentForm() {
   const terms = useSubmissionTerms(!!session);
   const [kind, setKind] = useState("property");
   const [manager, setManager] = useState("unknown");
+  const [propertyType, setPropertyType] = useState("apartment_complex");
   const [agencies, setAgencies] = useState<{ id: number; name: string }[]>([]);
   const [agencyError, setAgencyError] = useState("");
   const [pending, setPending] = useState(false);
@@ -174,6 +175,7 @@ export default function ApartmentForm() {
             form.reset();
             terms.setAgreed(false);
             setManager("unknown");
+            setPropertyType("apartment_complex");
           } catch (err) {
             notifyError("Could not submit suggestion", err);
           } finally {
@@ -183,28 +185,23 @@ export default function ApartmentForm() {
       >
         <Stack gap={5}>
           {!isPropertyManager && (
-            <Field.Root>
-              <Field.Label>What is missing from the site?</Field.Label>
-              <NativeSelect.Root>
-                <NativeSelect.Field
-                  aria-label="Suggestion type"
-                  value={kind}
-                  onChange={(e) => {
-                    setKind(e.target.value);
-                    setManager("unknown");
-                    setNotice("");
-                  }}
-                >
-                  <option value="property">
-                    A property / apartment community
-                  </option>
-                  <option value="agency">
-                    A rental agency / management company
-                  </option>
-                </NativeSelect.Field>
-                <NativeSelect.Indicator color="var(--site-muted)" />
-              </NativeSelect.Root>
-            </Field.Root>
+            <FormSelect
+              label="What is missing from the site?"
+              value={kind}
+              disabled={pending}
+              onValueChange={(value) => {
+                setKind(value);
+                setManager("unknown");
+                setNotice("");
+              }}
+              options={[
+                { value: "property", label: "Property or apartment community" },
+                {
+                  value: "agency",
+                  label: "Rental agency or management company",
+                },
+              ]}
+            />
           )}
           <Field.Root required>
             <Field.Label>
@@ -222,22 +219,17 @@ export default function ApartmentForm() {
           </Field.Root>
           {kind === "property" && (
             <>
-              <Field.Root>
-                <Field.Label>Property type</Field.Label>
-                <NativeSelect.Root>
-                  <NativeSelect.Field
-                    name="property_type"
-                    defaultValue="apartment_complex"
-                  >
-                    {propertyTypes.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator color="var(--site-muted)" />
-                </NativeSelect.Root>
-              </Field.Root>
+              <FormSelect
+                name="property_type"
+                label="Property type"
+                value={propertyType}
+                onValueChange={setPropertyType}
+                disabled={pending}
+                options={propertyTypes.map(([value, label]) => ({
+                  value,
+                  label,
+                }))}
+              />
               <Field.Root required>
                 <Field.Label>
                   Property address <Field.RequiredIndicator />
@@ -251,37 +243,30 @@ export default function ApartmentForm() {
                   Hills Rd, Boone, NC, 28607.
                 </Field.HelperText>
               </Field.Root>
-              <Field.Root>
-                <Field.Label>Operated / managed by</Field.Label>
-                <NativeSelect.Root>
-                  <NativeSelect.Field
-                    aria-label="Managing rental agency"
-                    value={manager}
-                    onChange={(e) => setManager(e.target.value)}
-                  >
-                    <option value="unknown">No separate agency known</option>
-                    {agencies.map((agency) => (
-                      <option key={agency.id} value={agency.id}>
-                        {agency.name}
-                      </option>
-                    ))}
-                    <option value="new">
-                      The agency is not listed — suggest a new one
-                    </option>
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator color="var(--site-muted)" />
-                </NativeSelect.Root>
-                <Field.HelperText>
-                  Link a separate management company if known. A community does
-                  not need its own agency record just because it has multiple
-                  buildings.
-                </Field.HelperText>
+              <Box>
+                <FormSelect
+                  label="Operated / managed by"
+                  value={manager}
+                  onValueChange={setManager}
+                  disabled={pending}
+                  options={[
+                    { value: "unknown", label: "No separate agency known" },
+                    ...[...agencies]
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .map((agency) => ({
+                        value: String(agency.id),
+                        label: agency.name,
+                      })),
+                    { value: "new", label: "Suggest a new agency" },
+                  ]}
+                  helperText="Choose a separate management company if known, or suggest one that is missing. A community with several buildings can share one listing without a separate agency."
+                />
                 {agencyError && (
-                  <Text fontSize="sm" role="status">
+                  <Text mt={2} fontSize="sm" role="status">
                     {agencyError}
                   </Text>
                 )}
-              </Field.Root>
+              </Box>
               {manager === "new" && (
                 <Box
                   borderWidth="1px"

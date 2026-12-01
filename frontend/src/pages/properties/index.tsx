@@ -397,6 +397,35 @@ export default function PropertiesList() {
               />
             </>
           )}
+          <Flex
+            as="section"
+            aria-labelledby="missing-listing-title"
+            direction={{ base: "column", md: "row" }}
+            align={{ base: "start", md: "center" }}
+            justify="space-between"
+            gap={5}
+            mt={8}
+            p={{ base: 5, md: 6 }}
+            bg="var(--site-surface)"
+            borderWidth="1px"
+            borderColor="var(--site-border)"
+            borderRadius="2xl"
+          >
+            <Box>
+              <Heading as="h2" id="missing-listing-title" fontSize="xl" mb={2}>
+                Missing a property or rental agency?
+              </Heading>
+              <Text color="var(--site-muted)">
+                Help us fill in the gaps. Suggest a missing listing for staff to
+                verify and add to the site.
+              </Text>
+            </Box>
+            <Button asChild flexShrink={0} bg="#ffc72c" color="#111111">
+              <NextLink href="/submit/apartment">
+                Submit a missing listing
+              </NextLink>
+            </Button>
+          </Flex>
         </Container>
       </Box>
     </>

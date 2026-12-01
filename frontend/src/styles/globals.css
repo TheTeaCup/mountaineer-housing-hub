@@ -33,8 +33,14 @@
 }
 
 body {
+  margin: 0;
   background: var(--site-bg);
   color: var(--site-fg);
+}
+
+::selection {
+  background: #ffc72c;
+  color: #111111;
 }
 
 .appalcart-stop-popup .maplibregl-popup-content {
@@ -101,6 +107,93 @@ body {
   border-radius: 0.375rem;
   background: var(--site-muted-surface);
   font-weight: 500;
+}
+
+.error-screen,
+.error-screen * {
+  box-sizing: border-box;
+}
+.error-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+  background: var(--site-bg, #f5f6f8);
+  color: var(--site-fg, #171717);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+.error-screen-card {
+  width: 100%;
+  max-width: 40rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--site-border, #d5d7dc);
+  border-radius: 1.5rem;
+  background: var(--site-surface, #fff);
+}
+.error-screen-brand {
+  font-weight: 700;
+  text-decoration: none;
+}
+.error-screen-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 2rem;
+  border-radius: 1rem;
+  background: #ffc72c;
+  color: #111;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.error-screen-eyebrow {
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+.error-screen h1 {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.error-screen p {
+  line-height: 1.65;
+}
+.error-screen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.error-screen-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--site-border, #d5d7dc);
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.error-screen-actions button {
+  background: #ffc72c;
+  color: #111;
+  border-color: #ffc72c;
+}
+.error-screen-actions :is(button, a):hover {
+  filter: brightness(0.94);
+}
+.error-screen :is(button, a):focus-visible {
+  outline: 3px solid var(--site-accent-fg, #805b00);
+  outline-offset: 3px;
+}
+.error-screen-hint {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--site-muted, #5c6470);
 }
 
 /* Native controls also need explicit theme colors in Chakra's unstyled setup. */

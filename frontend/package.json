@@ -1,6 +1,6 @@
 {
   "name": "mountaineer-housing-hub",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "scripts": {
     "build": "next build",
     "dev": "next dev",
@@ -11,9 +11,7 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "data:appalcart": "node scripts/update-appalcart.mjs",
-    "test:appalcart": "node --test scripts/update-appalcart.test.mjs",
-    "test:map": "node --experimental-strip-types --test scripts/map-layers.test.mjs"
+    "data:appalcart": "node scripts/update-appalcart.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
