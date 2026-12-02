@@ -1,11 +1,13 @@
 import type { Property } from "@/types/properties";
 import {
   Box,
+  Combobox,
   Portal,
-  Select,
   Text,
   createListCollection,
 } from "@chakra-ui/react";
+import { useMemo, useState } from "react";
+import { FiChevronDown } from "react-icons/fi";
 
 export default function CompareSelect({
   index,
@@ -20,29 +22,49 @@ export default function CompareSelect({
   selectedSlugs: string[];
   onChange: (slug: string) => void;
 }) {
-  const collection = createListCollection({
-    items: properties.map((property) => ({
-      label: property.name,
-      value: property.slug,
-      address: property.address,
-      disabled:
-        property.slug !== value && selectedSlugs.includes(property.slug),
-    })),
-  });
+  const [search, setSearch] = useState("");
+  const collection = useMemo(
+    () =>
+      createListCollection({
+        items: properties
+          .filter((property) =>
+            [property.name, property.address, property.agency?.name].some(
+              (text) =>
+                text?.toLowerCase().includes(search.trim().toLowerCase()),
+            ),
+          )
+          .map((property) => ({
+            label: property.name,
+            value: property.slug,
+            address: property.address,
+            disabled:
+              property.slug !== value && selectedSlugs.includes(property.slug),
+          })),
+      }),
+    [properties, search, value, selectedSlugs],
+  );
 
   return (
-    <Select.Root
+    <Combobox.Root
       collection={collection}
       value={value ? [value] : []}
-      onValueChange={(details) => onChange(details.value[0] || "")}
+      onValueChange={(details) => {
+        onChange(details.value[0] || "");
+        setSearch("");
+      }}
+      onInputValueChange={(details) => setSearch(details.inputValue)}
+      onOpenChange={() => setSearch("")}
+      openOnClick
+      selectionBehavior="replace"
       positioning={{ sameWidth: true }}
     >
-      <Select.HiddenSelect />
-      <Select.Label fontSize="sm" fontWeight="semibold" mb={2}>
+      <Combobox.Label fontSize="sm" fontWeight="semibold" mb={2}>
         Apartment {index + 1}
-      </Select.Label>
-      <Select.Control>
-        <Select.Trigger
+      </Combobox.Label>
+      <Combobox.Control>
+        <Combobox.Input
+          placeholder="Search properties"
+          autoComplete="off"
           minH="52px"
           px={4}
           pe={10}
@@ -50,7 +72,7 @@ export default function CompareSelect({
           borderColor="var(--site-border)"
           bg="var(--site-control)"
           color="var(--site-heading)"
-          cursor="pointer"
+          cursor="text"
           textAlign="start"
           transition="background 0.15s, border-color 0.15s"
           _hover={{
@@ -62,16 +84,19 @@ export default function CompareSelect({
             outline: "2px solid var(--site-accent-fg)",
             outlineOffset: "2px",
           }}
-        >
-          <Select.ValueText placeholder="Choose a property" lineClamp={1} />
-        </Select.Trigger>
-        <Select.IndicatorGroup pe={4} color="var(--site-accent-fg)">
-          <Select.Indicator />
-        </Select.IndicatorGroup>
-      </Select.Control>
+        />
+        <Combobox.IndicatorGroup pe={4} color="var(--site-accent-fg)">
+          <Combobox.Trigger
+            aria-label={`Show properties for apartment ${index + 1}`}
+            cursor="pointer"
+          >
+            <FiChevronDown aria-hidden="true" />
+          </Combobox.Trigger>
+        </Combobox.IndicatorGroup>
+      </Combobox.Control>
       <Portal>
-        <Select.Positioner zIndex={1500}>
-          <Select.Content
+        <Combobox.Positioner zIndex={1500}>
+          <Combobox.Content
             p={1.5}
             maxH="340px"
             overflowY="auto"
@@ -82,8 +107,11 @@ export default function CompareSelect({
             color="var(--site-fg)"
             boxShadow="0 16px 40px rgb(0 0 0 / 24%)"
           >
+            <Combobox.Empty p={3} fontSize="sm" color="var(--site-muted)">
+              No properties match your search.
+            </Combobox.Empty>
             {collection.items.map((item) => (
-              <Select.Item
+              <Combobox.Item
                 key={item.value}
                 item={item}
                 px={3}
@@ -99,9 +127,9 @@ export default function CompareSelect({
                 _disabled={{ opacity: 0.45, cursor: "not-allowed" }}
               >
                 <Box flex="1" minW={0}>
-                  <Select.ItemText fontWeight="semibold">
+                  <Combobox.ItemText fontWeight="semibold">
                     {item.label}
-                  </Select.ItemText>
+                  </Combobox.ItemText>
                   <Text
                     fontSize="xs"
                     color="var(--site-muted)"
@@ -113,12 +141,12 @@ export default function CompareSelect({
                       : item.address}
                   </Text>
                 </Box>
-                <Select.ItemIndicator color="var(--site-accent-fg)" />
-              </Select.Item>
+                <Combobox.ItemIndicator color="var(--site-accent-fg)" />
+              </Combobox.Item>
             ))}
-          </Select.Content>
-        </Select.Positioner>
+          </Combobox.Content>
+        </Combobox.Positioner>
       </Portal>
-    </Select.Root>
+    </Combobox.Root>
   );
 }

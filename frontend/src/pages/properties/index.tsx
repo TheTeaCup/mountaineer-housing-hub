@@ -1,4 +1,5 @@
 import PropertiesCard from "@/components/properties/card";
+import { useComparison } from "@/components/properties/comparison-provider";
 import SEO from "@/components/seo";
 import FilterSelect from "@/components/ui/filter-select";
 import { PropertyGridSkeleton } from "@/components/ui/page-skeletons";
@@ -24,6 +25,9 @@ const PAGE_SIZE = 12;
 const ANY_BUDGET = "3000";
 
 export default function PropertiesList() {
+  const { slugs: comparisonSlugs, setSlugs: setComparisonSlugs } =
+    useComparison();
+  const comparisonCount = comparisonSlugs.filter(Boolean).length;
   const router = useRouter();
   const query = typeof router.query.q === "string" ? router.query.q : "";
   const onAppalCart = router.query.appalcart === "1";
@@ -86,7 +90,10 @@ export default function PropertiesList() {
           <Flex align="center" justify="space-between" gap={4} mb={3}>
             <Heading as="h1">Find your next home</Heading>
             <Button asChild variant="outline">
-              <NextLink href="/compare">Compare apartments</NextLink>
+              <NextLink href="/compare">
+                Compare apartments
+                {comparisonCount ? ` (${comparisonCount}/3)` : ""}
+              </NextLink>
             </Button>
           </Flex>
           <Text mb={6}>
@@ -357,6 +364,36 @@ export default function PropertiesList() {
               </Button>
             )}
           </chakra.form>
+          {comparisonCount > 0 && (
+            <Flex
+              position="sticky"
+              top={4}
+              zIndex={10}
+              align="center"
+              justify="space-between"
+              gap={3}
+              wrap="wrap"
+              mb={5}
+              p={4}
+              bg="var(--site-surface)"
+              borderWidth="1px"
+              borderColor="var(--site-accent-fg)"
+              borderRadius="xl"
+              boxShadow="0 4px 20px rgb(0 0 0 / 15%)"
+            >
+              <Text role="status">
+                {comparisonCount} of 3 apartments selected
+              </Text>
+              <Flex gap={2}>
+                <Button variant="ghost" onClick={() => setComparisonSlugs([])}>
+                  Clear
+                </Button>
+                <Button asChild>
+                  <NextLink href="/compare">View comparison</NextLink>
+                </Button>
+              </Flex>
+            </Flex>
+          )}
           {query && <Text mb={5}>Results for “{query}”</Text>}
           {loading ? (
             <PropertyGridSkeleton />
@@ -421,9 +458,7 @@ export default function PropertiesList() {
               </Text>
             </Box>
             <Button asChild flexShrink={0} bg="#ffc72c" color="#111111">
-              <NextLink href="/submit/">
-                Submit a missing listing
-              </NextLink>
+              <NextLink href="/submit/">Submit a missing listing</NextLink>
             </Button>
           </Flex>
         </Container>

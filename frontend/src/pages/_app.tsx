@@ -1,4 +1,5 @@
 import SiteLayout from "@/components/navigation/site-layout";
+import { ComparisonProvider } from "@/components/properties/comparison-provider";
 import { AccountProvider } from "@/components/ui/account-provider";
 import { AuthProvider } from "@/components/ui/auth-provider";
 import ErrorBoundary from "@/components/ui/error-boundary";
@@ -13,10 +14,12 @@ export default function App({ Component, pageProps, router }: AppProps) {
       <Provider>
         <AuthProvider>
           <AccountProvider>
-            <WelcomeGuide />
-            <SiteLayout map={router.pathname === "/map"}>
-              <Component {...pageProps} />
-            </SiteLayout>
+            <ComparisonProvider>
+              <WelcomeGuide />
+              <SiteLayout map={router.pathname === "/map"}>
+                <Component {...pageProps} />
+              </SiteLayout>
+            </ComparisonProvider>
           </AccountProvider>
         </AuthProvider>
       </Provider>

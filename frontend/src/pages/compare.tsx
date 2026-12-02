@@ -1,4 +1,8 @@
 import CompareSelect from "@/components/properties/compare-select";
+import {
+  EMPTY_COMPARISON,
+  useComparison,
+} from "@/components/properties/comparison-provider";
 import SEO from "@/components/seo";
 import { PropertyGridSkeleton } from "@/components/ui/page-skeletons";
 import { useProperties } from "@/hooks/use-properties";
@@ -17,9 +21,9 @@ import {
 } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-const EMPTY_SELECTION = ["", "", ""];
+const EMPTY_SELECTION = EMPTY_COMPARISON;
 
 function lowestRent(property: Property) {
   const rents = property.floor_plans.flatMap((plan) =>
@@ -37,13 +41,14 @@ function lowestRent(property: Property) {
 export default function CompareProperties() {
   const router = useRouter();
   const { properties, loading, error, retry } = useProperties("", 500);
-  const [slugs, setSlugs] = useState<string[]>(EMPTY_SELECTION);
+  const { slugs, setSlugs, ready } = useComparison();
   const initialized = useRef(false);
 
   useEffect(() => {
-    if (!router.isReady || initialized.current) return;
+    if (!router.isReady || !ready || initialized.current) return;
     initialized.current = true;
     const value = router.query.properties;
+    if (value === undefined) return;
     const requested = (Array.isArray(value) ? value.join(",") : value || "")
       .split(",")
       .map((slug) => slug.trim())
@@ -52,7 +57,7 @@ export default function CompareProperties() {
       )
       .slice(0, 3);
     setSlugs([...requested, ...EMPTY_SELECTION].slice(0, 3));
-  }, [router.isReady, router.query.properties]);
+  }, [router.isReady, router.query.properties, ready, setSlugs]);
 
   const selected = slugs.flatMap((slug) => {
     const property = properties.find((candidate) => candidate.slug === slug);
@@ -125,8 +130,12 @@ export default function CompareProperties() {
           </Heading>
           <Text mb={8} maxW="640px" color="var(--site-muted)" lineHeight="tall">
             Choose up to three properties to compare their published pricing,
-            floor plans, and student reviews side by side.
+            floor plans, and student reviews side by side. Search below or add
+            apartments while browsing properties.
           </Text>
+          <Button asChild variant="outline" mb={6}>
+            <NextLink href="/properties">Browse properties</NextLink>
+          </Button>
 
           {loading ? (
             <PropertyGridSkeleton count={3} />

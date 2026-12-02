@@ -8,6 +8,7 @@ import {
 import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { LuInfo } from "react-icons/lu";
+import CompareButton from "./compare-button";
 import FavoriteButton from "./favorite-button";
 import PropertyPhoto from "./photo";
 
@@ -198,6 +199,9 @@ export default function PropertiesCard({
               View More Info
             </NextLink>
           </Button>
+          <Box mt={3}>
+            <CompareButton slug={property.slug} name={property.name} />
+          </Box>
         </Box>
       </Stack>
     </Box>
