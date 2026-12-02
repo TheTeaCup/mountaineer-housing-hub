@@ -489,11 +489,15 @@ export function createStaffRouter(deps: AccountDependencies) {
       1,
       Math.min(100000, Math.floor(Number(req.query.page) || 1)),
     );
+    const limit = Math.max(
+      1,
+      Math.min(25, Math.floor(Number(req.query.limit) || 25)),
+    );
     const where = status === "all" ? "" : "WHERE r.status = ?";
     const params = status === "all" ? [] : [status];
     const reviews = await deps.query<{ id: number } & Record<string, unknown>>(
-      `SELECT r.id, r.rating, r.body, r.pros, r.cons, r.recommendation, r.status, r.created_at, p.name, p.slug, u.username FROM reviews r JOIN properties p ON p.id = r.property_id LEFT JOIN user_profiles u ON u.user_id = r.user_id ${where} ORDER BY r.created_at, r.id LIMIT 25 OFFSET ?`,
-      [...params, (page - 1) * 25],
+      `SELECT r.id, r.rating, r.body, r.pros, r.cons, r.recommendation, r.status, r.created_at, p.name, p.slug, u.username FROM reviews r JOIN properties p ON p.id = r.property_id LEFT JOIN user_profiles u ON u.user_id = r.user_id ${where} ORDER BY r.created_at, r.id LIMIT ? OFFSET ?`,
+      [...params, limit, (page - 1) * limit],
     );
     const counts = await deps.query<{ total: number }>(
       `SELECT COUNT(*) AS total FROM reviews r ${where}`,
