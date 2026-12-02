@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 
 const PAGE_SIZE = 12;
-const ANY_BUDGET = "10000";
+const ANY_BUDGET = "3000";
 
 export default function PropertiesList() {
   const router = useRouter();
@@ -229,7 +229,7 @@ export default function PropertiesList() {
                   color="var(--site-muted)"
                 >
                   <Text>$0</Text>
-                  <Text>$10,000+</Text>
+                  <Text>Any budget</Text>
                 </Flex>
               </Box>
               <FilterSelect
@@ -421,7 +421,7 @@ export default function PropertiesList() {
               </Text>
             </Box>
             <Button asChild flexShrink={0} bg="#ffc72c" color="#111111">
-              <NextLink href="/submit/apartment">
+              <NextLink href="/submit/">
                 Submit a missing listing
               </NextLink>
             </Button>

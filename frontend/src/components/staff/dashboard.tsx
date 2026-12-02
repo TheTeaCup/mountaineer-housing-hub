@@ -90,6 +90,7 @@ interface StaffProperty {
 }
 
 const ADMIN_PAGE_SIZE = 10;
+const REVIEW_PAGE_SIZE = 10;
 
 export default function StaffDashboard({
   section,
@@ -146,10 +147,18 @@ export default function StaffDashboard({
           const data = await accountRequest<{
             reviews: StaffReview[];
             total: number;
-          }>(`/staff/reviews?status=${reviewStatus}&page=${reviewPage}`);
+          }>(
+            `/staff/reviews?status=${reviewStatus}&page=${reviewPage}&limit=${REVIEW_PAGE_SIZE}`,
+          );
           if (active) {
-            if (reviewPage > 1 && !data.reviews.length)
-              setReviewPage((value) => value - 1);
+            const lastPage = Math.max(
+              1,
+              Math.ceil(data.total / REVIEW_PAGE_SIZE),
+            );
+            if (reviewPage > lastPage) {
+              setReviewPage(lastPage);
+              return;
+            }
             setReviews(data.reviews);
             setReviewTotal(data.total);
           }
@@ -417,6 +426,18 @@ export default function StaffDashboard({
                       { value: "all", label: "All reviews" },
                     ]}
                   />
+                  <Text fontSize="sm" color="var(--site-muted)" role="status">
+                    {reviewTotal === 0
+                      ? "0 reviews"
+                      : `Showing ${(reviewPage - 1) * REVIEW_PAGE_SIZE + 1}–${Math.min(reviewPage * REVIEW_PAGE_SIZE, reviewTotal)} of ${reviewTotal} reviews`}
+                  </Text>
+                  <PaginationControls
+                    page={currentReviewPage}
+                    total={reviewTotal}
+                    pageSize={REVIEW_PAGE_SIZE}
+                    label="Reviews"
+                    onPageChange={setReviewPage}
+                  />
                   {!reviews.length && (
                     <Text>No reviews match this status.</Text>
                   )}
@@ -504,7 +525,7 @@ export default function StaffDashboard({
                   <PaginationControls
                     page={currentReviewPage}
                     total={reviewTotal}
-                    pageSize={25}
+                    pageSize={REVIEW_PAGE_SIZE}
                     label="Reviews"
                     onPageChange={setReviewPage}
                   />
