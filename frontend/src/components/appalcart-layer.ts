@@ -1,14 +1,15 @@
 import feed from "@/data/appalcart.json";
 import { busLayerFilter } from "@/utils/bus-route-filter";
+import type { FeatureCollection } from "geojson";
 import { Popup, type Map } from "maplibre-gl";
 export { busLayerFilter } from "@/utils/bus-route-filter";
 
 export const busRoutes = feed.routes;
 export const busLayers = ["bus-route-outline", "bus-routes", "bus-stops"];
 
-const appalCartData: GeoJSON.FeatureCollection = {
+const appalCartData: FeatureCollection = {
   type: "FeatureCollection",
-  features: (feed.data as GeoJSON.FeatureCollection).features.map((feature) => {
+  features: (feed.data as FeatureCollection).features.map((feature) => {
     if (feature.geometry.type !== "Point") return feature;
     const routeIds: string[] = feature.properties?.routeIds ?? [];
     return {

@@ -9,6 +9,7 @@ import { useProperties } from "@/hooks/use-properties";
 import { mapLocations } from "@/utils/api/properties";
 import { registerPMTiles } from "@/utils/pmtiles";
 import { Box, Button, Flex, Switch, Text } from "@chakra-ui/react";
+import type { FeatureCollection } from "geojson";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useRouter } from "next/navigation";
@@ -175,7 +176,7 @@ export default function MapComponent({
     map.on("load", () => {
       if (disposed) return;
       stopPopup.current = addAppalCartLayers(map, busSelectionRef.current);
-      const data: GeoJSON.FeatureCollection = {
+      const data: FeatureCollection = {
         type: "FeatureCollection",
         features: mapped.map((property) => ({
           type: "Feature",
